@@ -112,6 +112,9 @@ authentication.
 
    To show the link-preview image in chat apps, also add a frontend
    `VITE_PUBLIC_ORIGIN` environment variable set to your frontend's HTTPS origin.
+   The build uses that origin for `og:url` by default. If you share a custom
+   domain and serve the preview image from another host, set
+   `VITE_CANONICAL_ORIGIN` to the custom domain's HTTPS origin.
 
 4. Run `npm ci` and `node scripts/deploy/template.mjs`. Commit the configured
    template to your fork. If you rename services, update `fromService.name` too.
