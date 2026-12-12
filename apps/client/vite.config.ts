@@ -2,15 +2,24 @@ import { fileURLToPath, URL } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
-// Link-preview crawlers need an absolute image URL, and only the operator knows the public origin.
+// A deployment can keep its preview image on a separate origin from its canonical URL.
 const publicOrigin = (): Plugin => {
   let origin = "";
+  let canonicalOrigin = "";
   return {
     name: "minesweeper-flags:public-origin",
     configResolved(config) {
       origin = (config.env.VITE_PUBLIC_ORIGIN ?? "").replace(/\/+$/, "");
+      canonicalOrigin = (config.env.VITE_CANONICAL_ORIGIN || origin).replace(/\/+$/, "");
     },
-    transformIndexHtml: (html) => html.replaceAll("__PUBLIC_ORIGIN__", origin)
+    transformIndexHtml(html) {
+      return {
+        html: html.replaceAll("__PUBLIC_ORIGIN__", origin),
+        tags: canonicalOrigin
+          ? [{ tag: "meta", attrs: { property: "og:url", content: `${canonicalOrigin}/` } }]
+          : []
+      };
+    }
   };
 };
 
