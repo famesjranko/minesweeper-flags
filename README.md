@@ -41,10 +41,10 @@ A static frontend still needs its first download.
 
 One codebase builds two product shapes. `VITE_DEPLOYMENT_MODE` selects the shape at build time.
 
-| Shape | Mode | Who owns the game |
-| --- | --- | --- |
-| **Hosted server** | `server` | A Node WebSocket server in `apps/server` runs rooms, matches, and chat. Players share invite links or codes. |
-| **Direct match** | `p2p` | The host's browser runs the match over a WebRTC data channel. A small HTTP signaling service in `apps/signaling` only brokers the connection and short reconnects. |
+| Shape             | Mode     | Who owns the game                                                                                                                                                  |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Hosted server** | `server` | A Node WebSocket server in `apps/server` runs rooms, matches, and chat. Players share invite links or codes.                                                       |
+| **Direct match**  | `p2p`    | The host's browser runs the match over a WebRTC data channel. A small HTTP signaling service in `apps/signaling` only brokers the connection and short reconnects. |
 
 "Direct match" is the product name. `p2p` is the technical mode name. They are the same thing.
 

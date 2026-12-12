@@ -11,11 +11,11 @@ direct matches and the signaling service are not deployed. The root
 [`render.yaml`](../render.yaml) is a reusable example with placeholder URLs.
 The live demo is managed separately through Render service settings.
 
-| Resource | Purpose | Hosting |
-| --- | --- | --- |
-| `minesweeper-flags-demo` | React frontend | Free static site |
-| `minesweeper-flags-api` | Node WebSocket game server | Free web service, Frankfurt |
-| `minesweeper-flags-state` | Redis-compatible room, match, chat, and session state | Free Key Value, Frankfurt |
+| Resource                  | Purpose                                               | Hosting                     |
+| ------------------------- | ----------------------------------------------------- | --------------------------- |
+| `minesweeper-flags-demo`  | React frontend                                        | Free static site            |
+| `minesweeper-flags-api`   | Node WebSocket game server                            | Free web service, Frankfurt |
+| `minesweeper-flags-state` | Redis-compatible room, match, chat, and session state | Free Key Value, Frankfurt   |
 
 Both services run the same commit after a verified release through
 the manual **deploy** GitHub Actions workflow, or `make deploy TARGET=all`.
@@ -43,11 +43,11 @@ pull requests only run checks and image builds; a release starts only by hand.
 The configured resources have no base hosting charge. On 21 October 2026, the
 workspace's included monthly allowances were:
 
-| Shared allowance | Monthly limit |
-| --- | --- |
-| Free web-service runtime | 750 hours |
-| Outbound bandwidth | 5 GB |
-| Build pipeline | 500 minutes |
+| Shared allowance         | Monthly limit |
+| ------------------------ | ------------- |
+| Free web-service runtime | 750 hours     |
+| Outbound bandwidth       | 5 GB          |
+| Build pipeline           | 500 minutes   |
 
 These allowances cover the whole workspace. Staying within them keeps this setup
 at $0. Check Billing in the [Render dashboard](https://dashboard.render.com/)
@@ -103,12 +103,12 @@ authentication.
    Render can add suffixes when names are taken.
 3. Replace these settings in your fork's `render.yaml`:
 
-   | Setting | Value for your deployment |
-   | --- | --- |
-   | Server `WEBSOCKET_ALLOWED_ORIGINS` | Your frontend's HTTPS origin |
-   | Frontend `VITE_SOCKET_URL` | Your server's `wss://` URL ending in `/ws` |
-   | Frontend `/api/health` rewrite destination | Your server's HTTPS URL ending in `/health` |
-   | Frontend CSP `connect-src` | `'self'` and your server's HTTPS and `wss://` origins |
+   | Setting                                    | Value for your deployment                             |
+   | ------------------------------------------ | ----------------------------------------------------- |
+   | Server `WEBSOCKET_ALLOWED_ORIGINS`         | Your frontend's HTTPS origin                          |
+   | Frontend `VITE_SOCKET_URL`                 | Your server's `wss://` URL ending in `/ws`            |
+   | Frontend `/api/health` rewrite destination | Your server's HTTPS URL ending in `/health`           |
+   | Frontend CSP `connect-src`                 | `'self'` and your server's HTTPS and `wss://` origins |
 
    To show the link-preview image in chat apps, also add a frontend
    `VITE_PUBLIC_ORIGIN` environment variable set to your frontend's HTTPS origin.
@@ -144,22 +144,22 @@ dispatch replaces the one still waiting. Local `make deploy` runs are not part
 of that queue. Its settings live in a GitHub environment named `production` that
 allows only the `main` branch:
 
-| Secret | Contents |
-| --- | --- |
-| `RENDER_API_KEY` | A Render API key scoped to the workspace. API keys do not expire like CLI logins. |
-| `RENDER_DEPLOY_CONFIG` | The contents of `.deploy/config.json`. |
+| Secret                 | Contents                                                                          |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `RENDER_API_KEY`       | A Render API key scoped to the workspace. API keys do not expire like CLI logins. |
+| `RENDER_DEPLOY_CONFIG` | The contents of `.deploy/config.json`.                                            |
 
 Give the key only these permissions. `render services` also lists Postgres,
 Key Value, and projects, so it needs read access to them even when the
 workspace has none.
 
-| Permission | Access |
-| --- | --- |
-| Services | Read |
-| Deploys | Run |
-| Key Value instances | Read |
-| Postgres instances | Read |
-| Projects and environments | Read |
+| Permission                | Access |
+| ------------------------- | ------ |
+| Services                  | Read   |
+| Deploys                   | Run    |
+| Key Value instances       | Read   |
+| Postgres instances        | Read   |
+| Projects and environments | Read   |
 
 Leave connection details, environment variables, and every write permission
 off. The key can then view resources and start deploys, but it cannot change
