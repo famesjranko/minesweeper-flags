@@ -143,9 +143,8 @@ build-engine: ## Build the game engine package
 ##@ Verification
 
 check: ## Run the main local verification flow
-	$(MAKE) lint
+	$(MAKE) -k lint typecheck
 	$(MAKE) deploy-template-check
-	$(MAKE) typecheck
 	$(MAKE) test
 	$(MAKE) build
 	$(MAKE) compose-config
