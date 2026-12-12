@@ -914,6 +914,34 @@ describe("focus when the first match appears", () => {
   });
 });
 
+const SceneBlocked = ({
+  match,
+  onRequest,
+  connection = "connecting"
+}: {
+  match: MatchStateDto;
+  onRequest: () => void;
+  connection?: Connection;
+}) => (
+  <MatchPlayArea
+    match={match}
+    currentPlayerId="me"
+    bombArmed={false}
+    view={getMatchPresentation({
+      match,
+      currentPlayerId: "me",
+      connectionStatus: connection
+    })}
+    lastMove={NO_LAST_MOVE_MARKS}
+    onToggleBomb={() => {}}
+    onCellSelect={() => {}}
+    onRequestRematch={onRequest}
+    onCancelRematch={() => {}}
+    onResign={() => {}}
+    resignDisabled
+  />
+);
+
 describe("a rematch that cannot be sent", () => {
   const finished = () =>
     createMatch({
@@ -922,31 +950,6 @@ describe("a rematch that cannot be sent", () => {
       turnPhase: "ended",
       winnerPlayerId: "them"
     });
-  const SceneBlocked = ({
-    match,
-    connection = "connecting"
-  }: {
-    match: MatchStateDto;
-    connection?: Connection;
-  }) => (
-    <MatchPlayArea
-      match={match}
-      currentPlayerId="me"
-      bombArmed={false}
-      view={getMatchPresentation({
-        match,
-        currentPlayerId: "me",
-        connectionStatus: connection
-      })}
-      lastMove={NO_LAST_MOVE_MARKS}
-      onToggleBomb={() => {}}
-      onCellSelect={() => {}}
-      onRequestRematch={onRequest}
-      onCancelRematch={() => {}}
-      onResign={() => {}}
-      resignDisabled
-    />
-  );
   const onRequest = vi.fn();
   const rematch = () => container.querySelector<HTMLButtonElement>(".match-primary-action")!;
 
@@ -956,7 +959,9 @@ describe("a rematch that cannot be sent", () => {
     match.players[1].connected = false;
 
     // When the rematch control renders and the host presses it
-    act(() => root.render(<SceneBlocked match={match} connection="disconnected" />));
+    act(() =>
+      root.render(<SceneBlocked match={match} onRequest={onRequest} connection="disconnected" />)
+    );
     act(() => rematch().click());
 
     // Then it is plainly unavailable, with the reason, and nothing is sent
@@ -970,7 +975,7 @@ describe("a rematch that cannot be sent", () => {
   it("says reconnecting when it is the player's own connection", () => {
     // Given a player whose own connection dropped after the match
     // When the rematch control renders
-    act(() => root.render(<SceneBlocked match={finished()} />));
+    act(() => root.render(<SceneBlocked match={finished()} onRequest={onRequest} />));
 
     // Then the reason is the connection
     expect(rematch().getAttribute("aria-disabled")).toBe("true");

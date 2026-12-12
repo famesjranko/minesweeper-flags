@@ -80,6 +80,7 @@ Deployment settings are read from ignored `.deploy/config.json`, or from
 (or `$DEPLOY_DIR/bin/render`) when present, then `render` on `PATH`.
 CLI authentication is stored under the same private directory in `auth/`.
 These commands do not load application `.env` files or modify Render settings.
+
 - `make compose-up` starts the local Docker Compose stack.
 - `make compose-p2p-up` starts the local p2p `client + signaling` stack.
 - `make compose-down` stops the local Docker Compose stack.
@@ -104,32 +105,32 @@ Example template:
 
 - `apps/server/.env.example`
 
-| Variable | Default | Valid values | Required | What it does |
-| --- | --- | --- | --- | --- |
-| `DEPLOYMENT_MODE` | `local` | `local`, `public` | no | Controls whether the server uses permissive local defaults or strict public-deploy validation. |
-| `PORT` | `3001` | numeric string | no | HTTP and WebSocket listen port. |
-| `HOST` | `0.0.0.0` | host or bind address | no | HTTP and WebSocket bind address. |
-| `WS_PATH` | `/ws` | path string | no | WebSocket upgrade path. |
-| `WEBSOCKET_ALLOWED_ORIGINS` | unset | comma-separated origins or `*` | no | Optional origin allowlist for browser WebSocket upgrades. Leave unset for local dev; set this for public deployments. |
-| `MAX_WEBSOCKET_MESSAGE_BYTES` | `16384` | positive integer | no | Maximum accepted inbound WebSocket frame size before the connection is closed. |
-| `TRUST_PROXY` | `false` | `true` or `false` | no | When `true`, per-IP abuse controls use the first `X-Forwarded-For` address instead of the direct TCP peer. Only enable this behind a trusted proxy or load balancer. |
-| `MAX_CONNECTIONS_PER_IP` | `6` | positive integer | no | Maximum concurrent WebSocket connections allowed per client IP. |
-| `MAX_CONCURRENT_ROOMS` | `4` | positive integer | no | Maximum number of game rooms that can exist at the same time. New room creation is rejected when this limit is reached. Exposed via `/health` as `activeRooms`/`maxRooms`. |
-| `ROOM_CREATE_RATE_LIMIT_MAX` | `4` | positive integer | no | Number of room-create events allowed per window per client IP. |
-| `ROOM_CREATE_RATE_LIMIT_WINDOW_MS` | `60000` | positive integer | no | Window size in milliseconds for room-create rate limiting. |
-| `ROOM_JOIN_RATE_LIMIT_MAX` | `10` | positive integer | no | Number of room-join events allowed per window per client IP. |
-| `ROOM_JOIN_RATE_LIMIT_WINDOW_MS` | `60000` | positive integer | no | Window size in milliseconds for room-join rate limiting. |
-| `INVALID_MESSAGE_RATE_LIMIT_MAX` | `5` | positive integer | no | Number of invalid client messages allowed per window per client IP before the socket is closed. |
-| `INVALID_MESSAGE_RATE_LIMIT_WINDOW_MS` | `30000` | positive integer | no | Window size in milliseconds for invalid-message throttling. |
-| `SOCKET_HEARTBEAT_INTERVAL_MS` | `30000` | positive integer | no | Ping interval used to detect stale WebSocket connections. |
-| `CHAT_MESSAGE_MAX_LENGTH` | `200` | positive integer | no | Maximum accepted chat message length after trimming. |
-| `CHAT_HISTORY_LIMIT` | `25` | positive integer | no | Number of recent room-chat messages retained per room. |
-| `CHAT_MESSAGE_RATE_LIMIT_MAX` | `8` | positive integer | no | Number of chat messages allowed per player within the configured chat window. |
-| `CHAT_MESSAGE_RATE_LIMIT_WINDOW_MS` | `10000` | positive integer | no | Window size in milliseconds for per-player chat throttling. |
-| `STATE_BACKEND` | `memory` | `memory`, `redis` | no | Selects the backing store for rooms, matches, room chat history, and reconnect sessions. |
-| `REDIS_URL` | unset | Redis URL | yes when `STATE_BACKEND=redis` | Redis connection string used by the shared-state adapters. |
-| `REDIS_KEY_PREFIX` | `minesweeper-flags` | string | no | Prefix for all Redis keys written by the app. |
-| `RECONNECT_SESSION_TTL_SECONDS` | `1800` | positive integer | no | TTL for reconnect-session records and their room index entries. |
+| Variable                               | Default             | Valid values                   | Required                       | What it does                                                                                                                                                               |
+| -------------------------------------- | ------------------- | ------------------------------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DEPLOYMENT_MODE`                      | `local`             | `local`, `public`              | no                             | Controls whether the server uses permissive local defaults or strict public-deploy validation.                                                                             |
+| `PORT`                                 | `3001`              | numeric string                 | no                             | HTTP and WebSocket listen port.                                                                                                                                            |
+| `HOST`                                 | `0.0.0.0`           | host or bind address           | no                             | HTTP and WebSocket bind address.                                                                                                                                           |
+| `WS_PATH`                              | `/ws`               | path string                    | no                             | WebSocket upgrade path.                                                                                                                                                    |
+| `WEBSOCKET_ALLOWED_ORIGINS`            | unset               | comma-separated origins or `*` | no                             | Optional origin allowlist for browser WebSocket upgrades. Leave unset for local dev; set this for public deployments.                                                      |
+| `MAX_WEBSOCKET_MESSAGE_BYTES`          | `16384`             | positive integer               | no                             | Maximum accepted inbound WebSocket frame size before the connection is closed.                                                                                             |
+| `TRUST_PROXY`                          | `false`             | `true` or `false`              | no                             | When `true`, per-IP abuse controls use the first `X-Forwarded-For` address instead of the direct TCP peer. Only enable this behind a trusted proxy or load balancer.       |
+| `MAX_CONNECTIONS_PER_IP`               | `6`                 | positive integer               | no                             | Maximum concurrent WebSocket connections allowed per client IP.                                                                                                            |
+| `MAX_CONCURRENT_ROOMS`                 | `4`                 | positive integer               | no                             | Maximum number of game rooms that can exist at the same time. New room creation is rejected when this limit is reached. Exposed via `/health` as `activeRooms`/`maxRooms`. |
+| `ROOM_CREATE_RATE_LIMIT_MAX`           | `4`                 | positive integer               | no                             | Number of room-create events allowed per window per client IP.                                                                                                             |
+| `ROOM_CREATE_RATE_LIMIT_WINDOW_MS`     | `60000`             | positive integer               | no                             | Window size in milliseconds for room-create rate limiting.                                                                                                                 |
+| `ROOM_JOIN_RATE_LIMIT_MAX`             | `10`                | positive integer               | no                             | Number of room-join events allowed per window per client IP.                                                                                                               |
+| `ROOM_JOIN_RATE_LIMIT_WINDOW_MS`       | `60000`             | positive integer               | no                             | Window size in milliseconds for room-join rate limiting.                                                                                                                   |
+| `INVALID_MESSAGE_RATE_LIMIT_MAX`       | `5`                 | positive integer               | no                             | Number of invalid client messages allowed per window per client IP before the socket is closed.                                                                            |
+| `INVALID_MESSAGE_RATE_LIMIT_WINDOW_MS` | `30000`             | positive integer               | no                             | Window size in milliseconds for invalid-message throttling.                                                                                                                |
+| `SOCKET_HEARTBEAT_INTERVAL_MS`         | `30000`             | positive integer               | no                             | Ping interval used to detect stale WebSocket connections.                                                                                                                  |
+| `CHAT_MESSAGE_MAX_LENGTH`              | `200`               | positive integer               | no                             | Maximum accepted chat message length after trimming.                                                                                                                       |
+| `CHAT_HISTORY_LIMIT`                   | `25`                | positive integer               | no                             | Number of recent room-chat messages retained per room.                                                                                                                     |
+| `CHAT_MESSAGE_RATE_LIMIT_MAX`          | `8`                 | positive integer               | no                             | Number of chat messages allowed per player within the configured chat window.                                                                                              |
+| `CHAT_MESSAGE_RATE_LIMIT_WINDOW_MS`    | `10000`             | positive integer               | no                             | Window size in milliseconds for per-player chat throttling.                                                                                                                |
+| `STATE_BACKEND`                        | `memory`            | `memory`, `redis`              | no                             | Selects the backing store for rooms, matches, room chat history, and reconnect sessions.                                                                                   |
+| `REDIS_URL`                            | unset               | Redis URL                      | yes when `STATE_BACKEND=redis` | Redis connection string used by the shared-state adapters.                                                                                                                 |
+| `REDIS_KEY_PREFIX`                     | `minesweeper-flags` | string                         | no                             | Prefix for all Redis keys written by the app.                                                                                                                              |
+| `RECONNECT_SESSION_TTL_SECONDS`        | `1800`              | positive integer               | no                             | TTL for reconnect-session records and their room index entries.                                                                                                            |
 
 ### Notes
 
@@ -155,14 +156,14 @@ Example templates:
 - `apps/client/.env.example`
 - `apps/client/.env.production.example`
 
-| Variable | Default | Required | What it does |
-| --- | --- | --- | --- |
-| `VITE_SOCKET_URL` | unset | required for non-local frontend deployments | Explicit backend WebSocket URL such as `wss://api.example.com/ws`. |
-| `VITE_SOCKET_PATH` | `/ws` | no | Socket path used for same-origin fallback or server-side rendering fallback. |
-| `VITE_DEPLOYMENT_MODE` | `server` | no | Selects the frontend product shape. Use `server` for the hosted backend flow and `p2p` for direct match plus signaling. |
-| `VITE_P2P_STUN_URLS` | unset | no | Comma-separated STUN URLs used by WebRTC in `p2p` builds. |
-| `VITE_P2P_SIGNALING_URL` | unset | required when `VITE_DEPLOYMENT_MODE=p2p` | Base URL for the automated signaling service, such as `https://signal.example.com`. |
-| `VITE_PUBLIC_ORIGIN` | unset | no | Public site origin, such as `https://play.example.com`. It makes the link-preview image URL absolute, which most chat apps need before they show the image. |
+| Variable                 | Default  | Required                                    | What it does                                                                                                                                                |
+| ------------------------ | -------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_SOCKET_URL`        | unset    | required for non-local frontend deployments | Explicit backend WebSocket URL such as `wss://api.example.com/ws`.                                                                                          |
+| `VITE_SOCKET_PATH`       | `/ws`    | no                                          | Socket path used for same-origin fallback or server-side rendering fallback.                                                                                |
+| `VITE_DEPLOYMENT_MODE`   | `server` | no                                          | Selects the frontend product shape. Use `server` for the hosted backend flow and `p2p` for direct match plus signaling.                                     |
+| `VITE_P2P_STUN_URLS`     | unset    | no                                          | Comma-separated STUN URLs used by WebRTC in `p2p` builds.                                                                                                   |
+| `VITE_P2P_SIGNALING_URL` | unset    | required when `VITE_DEPLOYMENT_MODE=p2p`    | Base URL for the automated signaling service, such as `https://signal.example.com`.                                                                         |
+| `VITE_PUBLIC_ORIGIN`     | unset    | no                                          | Public site origin, such as `https://play.example.com`. It makes the link-preview image URL absolute, which most chat apps need before they show the image. |
 
 Solo has no environment variables. It runs as a browser-local human-versus-bot match, without an API, model download, or backend game service. The home page's Solo and With a friend choices are separate from the `server` and `p2p` operator build choices.
 
@@ -200,27 +201,27 @@ If the frontend URL changes but the backend URL does not, rebuild only if `VITE_
 
 The client containers accept build-time deployment configuration in `apps/client/Dockerfile` and `apps/client/Dockerfile.public`.
 
-| Build arg | Default | What it does |
-| --- | --- | --- |
-| `VITE_SOCKET_URL` | unset | Passed into the Vite build for explicit backend targeting. |
-| `VITE_SOCKET_PATH` | `/ws` | Passed into the Vite build for same-origin fallback path selection. |
-| `VITE_DEPLOYMENT_MODE` | `server` | Selects the hosted or direct-match product path for the built client artifact. |
-| `VITE_P2P_STUN_URLS` | unset | Passed into the Vite build for WebRTC STUN configuration. |
-| `VITE_P2P_SIGNALING_URL` | unset | Passed into the Vite build for the automated signaling base URL used by `p2p` deployments. |
-| `VITE_PUBLIC_ORIGIN` | unset | Passed into the Vite build for the absolute link-preview image URL. |
+| Build arg                | Default  | What it does                                                                               |
+| ------------------------ | -------- | ------------------------------------------------------------------------------------------ |
+| `VITE_SOCKET_URL`        | unset    | Passed into the Vite build for explicit backend targeting.                                 |
+| `VITE_SOCKET_PATH`       | `/ws`    | Passed into the Vite build for same-origin fallback path selection.                        |
+| `VITE_DEPLOYMENT_MODE`   | `server` | Selects the hosted or direct-match product path for the built client artifact.             |
+| `VITE_P2P_STUN_URLS`     | unset    | Passed into the Vite build for WebRTC STUN configuration.                                  |
+| `VITE_P2P_SIGNALING_URL` | unset    | Passed into the Vite build for the automated signaling base URL used by `p2p` deployments. |
+| `VITE_PUBLIC_ORIGIN`     | unset    | Passed into the Vite build for the absolute link-preview image URL.                        |
 
 The public client container also accepts this runtime env var:
 
-| Variable | Dockerfile default | What it does |
-| --- | --- | --- |
+| Variable          | Dockerfile default                          | What it does                                                                                                                                                                                                      |
+| ----------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `CSP_CONNECT_SRC` | `http://localhost:3001 ws://localhost:3001` | Sets the allowed `connect-src` values in the public nginx CSP header. Must include the signaling origin for `p2p` deployments — the Dockerfile default is **server-mode only** and will block signaling requests. |
 
 The value is space-separated and is substituted into `apps/client/nginx.public.conf.template` at container start. The `apps/client/Dockerfile.public` image-level default covers the server flow only. The two Compose overlays override it explicitly:
 
-| Compose overlay | Default `CSP_CONNECT_SRC` | Context |
-| --- | --- | --- |
-| `deploy/container/docker-compose.public.yml` | `http://localhost:3001 ws://localhost:3001 http://localhost:3002` | Covers both hosted server and local signaling in the combined parity/public stack. |
-| `deploy/container/docker-compose.public.p2p.yml` | no default — the env file must set it | Fails fast with `CSP_CONNECT_SRC:?...` so public p2p deploys never ship a broken CSP silently. |
+| Compose overlay                                  | Default `CSP_CONNECT_SRC`                                         | Context                                                                                        |
+| ------------------------------------------------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `deploy/container/docker-compose.public.yml`     | `http://localhost:3001 ws://localhost:3001 http://localhost:3002` | Covers both hosted server and local signaling in the combined parity/public stack.             |
+| `deploy/container/docker-compose.public.p2p.yml` | no default — the env file must set it                             | Fails fast with `CSP_CONNECT_SRC:?...` so public p2p deploys never ship a broken CSP silently. |
 
 If you `docker build -f apps/client/Dockerfile.public` directly for a `p2p` deployment, you **must** override `CSP_CONNECT_SRC` (or its Docker build-time equivalent) to include the signaling origin, otherwise the browser will block signaling requests with a CSP violation.
 
@@ -230,24 +231,24 @@ The signaling container does not currently define custom Docker build args.
 
 These are read by the signaling service in `apps/signaling/src/config/env.ts`.
 
-| Variable | Default | Valid values | Required | What it does |
-| --- | --- | --- | --- | --- |
-| `DEPLOYMENT_MODE` | `local` | `local`, `public` | no | Controls permissive local defaults versus stricter public validation for the signaling service. |
-| `HOST` | `0.0.0.0` | host or bind address | no | HTTP bind address for the signaling service. |
-| `PORT` | `3002` | numeric string | no | HTTP listen port for the signaling service. |
-| `STATE_BACKEND` | `memory` | `memory`, `redis` | no | Selects in-memory or Redis-backed signaling session storage. |
-| `REDIS_URL` | unset | Redis URL | yes when `STATE_BACKEND=redis` | Redis connection string used by the signaling store. |
-| `REDIS_KEY_PREFIX` | `minesweeper-flags:signaling` | string | no | Prefix for all signaling keys written to Redis. |
-| `P2P_SIGNALING_SESSION_TTL_SECONDS` | `900` | positive integer | no | Active lifetime for short-lived offer/answer/finalization signaling sessions. Redis-backed signaling retains expired records for a short fixed grace window so polling reads can still return `state: "expired"` before cleanup. |
-| `P2P_SIGNALING_MAX_PAYLOAD_BYTES` | `16384` | positive integer | no | Maximum accepted signaling request size. |
-| `TRUST_PROXY` | `false` | `true` or `false` | no | Enables trusted `X-Forwarded-For` handling for signaling rate limits. In the supported single-proxy shape, signaling uses the last forwarded address, so your trusted ingress should overwrite the header or append the real client IP last. |
-| `SIGNALING_ALLOWED_ORIGINS` | unset | comma-separated origins or `*` | no for local, yes for public | Browser origin allowlist for signaling requests. Public mode requires an explicit allowlist, not `*`. |
-| `SIGNALING_CREATE_RATE_LIMIT_MAX` | `6` | positive integer | no | Maximum session-create requests allowed per rate-limit window per client IP. |
-| `SIGNALING_CREATE_RATE_LIMIT_WINDOW_MS` | `60000` | positive integer | no | Rate-limit window for session creation. |
-| `SIGNALING_ANSWER_RATE_LIMIT_MAX` | `12` | positive integer | no | Maximum answer submissions allowed per rate-limit window per client IP. |
-| `SIGNALING_ANSWER_RATE_LIMIT_WINDOW_MS` | `60000` | positive integer | no | Rate-limit window for answer submission. |
-| `SIGNALING_RECONNECT_RATE_LIMIT_MAX` | `240` | positive integer | no | Maximum reconnect-control requests (register, claim, heartbeat, offer, answer, finalize, and their `/read` variants) allowed per rate-limit window per client IP. Shared bucket across the entire reconnect endpoint family. |
-| `SIGNALING_RECONNECT_RATE_LIMIT_WINDOW_MS` | `60000` | positive integer | no | Rate-limit window for reconnect-control requests. |
+| Variable                                   | Default                       | Valid values                   | Required                       | What it does                                                                                                                                                                                                                                 |
+| ------------------------------------------ | ----------------------------- | ------------------------------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DEPLOYMENT_MODE`                          | `local`                       | `local`, `public`              | no                             | Controls permissive local defaults versus stricter public validation for the signaling service.                                                                                                                                              |
+| `HOST`                                     | `0.0.0.0`                     | host or bind address           | no                             | HTTP bind address for the signaling service.                                                                                                                                                                                                 |
+| `PORT`                                     | `3002`                        | numeric string                 | no                             | HTTP listen port for the signaling service.                                                                                                                                                                                                  |
+| `STATE_BACKEND`                            | `memory`                      | `memory`, `redis`              | no                             | Selects in-memory or Redis-backed signaling session storage.                                                                                                                                                                                 |
+| `REDIS_URL`                                | unset                         | Redis URL                      | yes when `STATE_BACKEND=redis` | Redis connection string used by the signaling store.                                                                                                                                                                                         |
+| `REDIS_KEY_PREFIX`                         | `minesweeper-flags:signaling` | string                         | no                             | Prefix for all signaling keys written to Redis.                                                                                                                                                                                              |
+| `P2P_SIGNALING_SESSION_TTL_SECONDS`        | `900`                         | positive integer               | no                             | Active lifetime for short-lived offer/answer/finalization signaling sessions. Redis-backed signaling retains expired records for a short fixed grace window so polling reads can still return `state: "expired"` before cleanup.             |
+| `P2P_SIGNALING_MAX_PAYLOAD_BYTES`          | `16384`                       | positive integer               | no                             | Maximum accepted signaling request size.                                                                                                                                                                                                     |
+| `TRUST_PROXY`                              | `false`                       | `true` or `false`              | no                             | Enables trusted `X-Forwarded-For` handling for signaling rate limits. In the supported single-proxy shape, signaling uses the last forwarded address, so your trusted ingress should overwrite the header or append the real client IP last. |
+| `SIGNALING_ALLOWED_ORIGINS`                | unset                         | comma-separated origins or `*` | no for local, yes for public   | Browser origin allowlist for signaling requests. Public mode requires an explicit allowlist, not `*`.                                                                                                                                        |
+| `SIGNALING_CREATE_RATE_LIMIT_MAX`          | `6`                           | positive integer               | no                             | Maximum session-create requests allowed per rate-limit window per client IP.                                                                                                                                                                 |
+| `SIGNALING_CREATE_RATE_LIMIT_WINDOW_MS`    | `60000`                       | positive integer               | no                             | Rate-limit window for session creation.                                                                                                                                                                                                      |
+| `SIGNALING_ANSWER_RATE_LIMIT_MAX`          | `12`                          | positive integer               | no                             | Maximum answer submissions allowed per rate-limit window per client IP.                                                                                                                                                                      |
+| `SIGNALING_ANSWER_RATE_LIMIT_WINDOW_MS`    | `60000`                       | positive integer               | no                             | Rate-limit window for answer submission.                                                                                                                                                                                                     |
+| `SIGNALING_RECONNECT_RATE_LIMIT_MAX`       | `240`                         | positive integer               | no                             | Maximum reconnect-control requests (register, claim, heartbeat, offer, answer, finalize, and their `/read` variants) allowed per rate-limit window per client IP. Shared bucket across the entire reconnect endpoint family.                 |
+| `SIGNALING_RECONNECT_RATE_LIMIT_WINDOW_MS` | `60000`                       | positive integer               | no                             | Rate-limit window for reconnect-control requests.                                                                                                                                                                                            |
 
 ### Signaling Deployment Rules
 
@@ -271,15 +272,15 @@ These are read by the signaling service in `apps/signaling/src/config/env.ts`.
 
 The Compose file sets these server runtime values:
 
-| Variable | Compose value |
-| --- | --- |
-| `HOST` | `0.0.0.0` |
-| `PORT` | `3001` |
-| `WS_PATH` | `/ws` |
-| `STATE_BACKEND` | `redis` |
-| `REDIS_URL` | `redis://redis:6379` |
-| `REDIS_KEY_PREFIX` | `minesweeper-flags-local` |
-| `RECONNECT_SESSION_TTL_SECONDS` | `1800` |
+| Variable                        | Compose value             |
+| ------------------------------- | ------------------------- |
+| `HOST`                          | `0.0.0.0`                 |
+| `PORT`                          | `3001`                    |
+| `WS_PATH`                       | `/ws`                     |
+| `STATE_BACKEND`                 | `redis`                   |
+| `REDIS_URL`                     | `redis://redis:6379`      |
+| `REDIS_KEY_PREFIX`              | `minesweeper-flags-local` |
+| `RECONNECT_SESSION_TTL_SECONDS` | `1800`                    |
 
 The Compose client does not pass `VITE_SOCKET_URL`.
 That is intentional because local Compose keeps same-origin behavior and nginx proxies `/ws` to `server:3001`.
@@ -317,18 +318,18 @@ Its main purpose is to keep local production-like testing close to the public de
 
 The parity/public Compose file sets these server runtime values by default:
 
-| Variable | Compose value |
-| --- | --- |
-| `DEPLOYMENT_MODE` | `public` |
-| `HOST` | `0.0.0.0` |
-| `PORT` | `3001` |
-| `WS_PATH` | `/ws` |
-| `STATE_BACKEND` | `redis` |
-| `REDIS_URL` | `redis://redis:6379` |
-| `TRUST_PROXY` | `true` |
-| `WEBSOCKET_ALLOWED_ORIGINS` | `http://localhost:8080` |
-| `REDIS_KEY_PREFIX` | `minesweeper-flags-public` |
-| `RECONNECT_SESSION_TTL_SECONDS` | `1800` |
+| Variable                        | Compose value              |
+| ------------------------------- | -------------------------- |
+| `DEPLOYMENT_MODE`               | `public`                   |
+| `HOST`                          | `0.0.0.0`                  |
+| `PORT`                          | `3001`                     |
+| `WS_PATH`                       | `/ws`                      |
+| `STATE_BACKEND`                 | `redis`                    |
+| `REDIS_URL`                     | `redis://redis:6379`       |
+| `TRUST_PROXY`                   | `true`                     |
+| `WEBSOCKET_ALLOWED_ORIGINS`     | `http://localhost:8080`    |
+| `REDIS_KEY_PREFIX`              | `minesweeper-flags-public` |
+| `RECONNECT_SESSION_TTL_SECONDS` | `1800`                     |
 
 The parity/public Compose client builds with an explicit `VITE_SOCKET_URL` and serves the frontend without a `/ws` proxy.
 

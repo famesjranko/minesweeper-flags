@@ -18,12 +18,12 @@ If a change would violate one of these, push back on the requirement before writ
 
 ## Actors
 
-| Actor | Where it runs | What it owns |
-| --- | --- | --- |
-| **Host browser** | Player 1's tab | `P2PHostOrchestrator` state: room, chat history, match. Holds the `hostSecret`. Signs reconnect control sessions into existence after a guest joins. |
-| **Guest browser** | Player 2's tab | `ClientSession` (room code, display name, session token). Holds the `guestSecret` delivered through the RTCDataChannel by the host. |
+| Actor                 | Where it runs                          | What it owns                                                                                                                                              |
+| --------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Host browser**      | Player 1's tab                         | `P2PHostOrchestrator` state: room, chat history, match. Holds the `hostSecret`. Signs reconnect control sessions into existence after a guest joins.      |
+| **Guest browser**     | Player 2's tab                         | `ClientSession` (room code, display name, session token). Holds the `guestSecret` delivered through the RTCDataChannel by the host.                       |
 | **Signaling service** | `apps/signaling` (single Node process) | Short-lived offer/answer session rows and reconnect control session rows. In-memory by default, Redis-backed in public mode. Never stores gameplay state. |
-| **STUN server(s)** | External, optional | NAT traversal for the ICE handshake. Configured via `VITE_P2P_STUN_URLS`. |
+| **STUN server(s)**    | External, optional                     | NAT traversal for the ICE handshake. Configured via `VITE_P2P_STUN_URLS`.                                                                                 |
 
 ## Workspaces
 
@@ -119,12 +119,12 @@ This is non-negotiable #4 in practice: reconnect, rematch, chat history replay, 
 
 Both host and guest persist a recovery record to `localStorage` under the key `msf:p2p-recovery:{roomCode}`. The shape lives in `apps/client/src/p2p/storage/p2p-recovery-storage.schema.ts`:
 
-| Field | Host record | Guest record |
-| --- | --- | --- |
-| `version` | `P2P_RECOVERY_STORAGE_VERSION` | same |
-| `role` | `"host"` | `"guest"` |
-| Identity | `hostSession`, `guestSession` (nullable) | `playerId`, `displayName`, `sessionToken` |
-| Gameplay | `room`, `chatMessages`, `match` | — (guest never owns gameplay state) |
+| Field       | Host record                                                      | Guest record                                         |
+| ----------- | ---------------------------------------------------------------- | ---------------------------------------------------- |
+| `version`   | `P2P_RECOVERY_STORAGE_VERSION`                                   | same                                                 |
+| `role`      | `"host"`                                                         | `"guest"`                                            |
+| Identity    | `hostSession`, `guestSession` (nullable)                         | `playerId`, `displayName`, `sessionToken`            |
+| Gameplay    | `room`, `chatMessages`, `match`                                  | — (guest never owns gameplay state)                  |
 | `reconnect` | `{ controlSessionId, hostSecret, guestSecret, lastInstanceId? }` | `{ controlSessionId, guestSecret, lastInstanceId? }` |
 
 Invariants:
@@ -140,7 +140,7 @@ There is no server-side copy of either record. If both peers lose their browser 
 
 After finalize, the host registers a **reconnect control session** on signaling. This is a second, separate session type — distinct from the offer/answer session above — designed for "renegotiate the data channel after a refresh" rather than "stand up a fresh connection".
 
-Why it exists: when a tab refreshes, WebRTC state is lost. The peers can't just "resume" — they need a fresh SDP exchange. But the signaling system has to know *which* peers are authorized to do that, and it must survive cases like "the host refreshes while the guest is still live", "both refresh", and "a second tab steals control from the first". The reconnect control session models all of that on the signaling side with minimal state.
+Why it exists: when a tab refreshes, WebRTC state is lost. The peers can't just "resume" — they need a fresh SDP exchange. But the signaling system has to know _which_ peers are authorized to do that, and it must survive cases like "the host refreshes while the guest is still live", "both refresh", and "a second tab steals control from the first". The reconnect control session models all of that on the signaling side with minimal state.
 
 ### Shape
 
@@ -164,19 +164,19 @@ Both `hostSecret` and `guestSecret` are minted by the host during setup and deli
 
 All POSTs; all carry `secret + instanceId` in the body:
 
-| Route | Who calls it | Purpose |
-| --- | --- | --- |
-| `POST /signaling/reconnect/:id/register` | Host | Create the control session record. Must be unique; duplicates **409**. |
-| `POST /signaling/reconnect/:id/read` | Either | Read control session metadata (claim status, attempt status). Auth-checked. |
-| `POST /signaling/reconnect/:id/claim` | Either | Claim a role (`host` or `guest`) for a given `instanceId`. Replacing an existing `instanceId` for the same role triggers attempt reconciliation (see below). |
-| `POST /signaling/reconnect/:id/heartbeat` | Either | Refresh `lastHeartbeatAt` and the session expiry. Client cadence is 3s; server stale timeout is 10s. |
-| `POST /signaling/reconnect/:id/offer` | Host | Write a fresh reconnect offer SDP. Moves `attempt.status` → `offer-ready`. |
-| `POST /signaling/reconnect/:id/offer/read` | Either | Read the current offer (if any). |
-| `POST /signaling/reconnect/:id/answer` | Guest | Write a reconnect answer. Requires `attempt.status === "offer-ready"` else **409**. Moves → `answer-ready`. |
-| `POST /signaling/reconnect/:id/answer/read` | Either | Read the current answer (if any). |
-| `POST /signaling/reconnect/:id/finalize` | Either | Finalize the attempt with outcome `reconnected` or `aborted`. Moves → `finalized`. |
-| `POST /signaling/reconnect/:id/finalization/read` | Either | Read finalization outcome. |
-| `GET  /signaling/sessions/:id` | Anyone with the id | Read the *offer/answer* session (not the reconnect control session). Rate-limited by the reconnect bucket. |
+| Route                                             | Who calls it       | Purpose                                                                                                                                                      |
+| ------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /signaling/reconnect/:id/register`          | Host               | Create the control session record. Must be unique; duplicates **409**.                                                                                       |
+| `POST /signaling/reconnect/:id/read`              | Either             | Read control session metadata (claim status, attempt status). Auth-checked.                                                                                  |
+| `POST /signaling/reconnect/:id/claim`             | Either             | Claim a role (`host` or `guest`) for a given `instanceId`. Replacing an existing `instanceId` for the same role triggers attempt reconciliation (see below). |
+| `POST /signaling/reconnect/:id/heartbeat`         | Either             | Refresh `lastHeartbeatAt` and the session expiry. Client cadence is 3s; server stale timeout is 10s.                                                         |
+| `POST /signaling/reconnect/:id/offer`             | Host               | Write a fresh reconnect offer SDP. Moves `attempt.status` → `offer-ready`.                                                                                   |
+| `POST /signaling/reconnect/:id/offer/read`        | Either             | Read the current offer (if any).                                                                                                                             |
+| `POST /signaling/reconnect/:id/answer`            | Guest              | Write a reconnect answer. Requires `attempt.status === "offer-ready"` else **409**. Moves → `answer-ready`.                                                  |
+| `POST /signaling/reconnect/:id/answer/read`       | Either             | Read the current answer (if any).                                                                                                                            |
+| `POST /signaling/reconnect/:id/finalize`          | Either             | Finalize the attempt with outcome `reconnected` or `aborted`. Moves → `finalized`.                                                                           |
+| `POST /signaling/reconnect/:id/finalization/read` | Either             | Read finalization outcome.                                                                                                                                   |
+| `GET  /signaling/sessions/:id`                    | Anyone with the id | Read the _offer/answer_ session (not the reconnect control session). Rate-limited by the reconnect bucket.                                                   |
 
 All reconnect endpoints share a single rate-limit bucket (`SIGNALING_RECONNECT_RATE_LIMIT_MAX`, default `240/min/IP`). This is high because of the polling cadence on reads, not just heartbeats. The bucket also covers the `GET /signaling/sessions/:id` offer/answer read path. See the comment block at `apps/signaling/src/config/env.ts:149-157`.
 
@@ -238,15 +238,15 @@ If you're writing a new teardown path, figure out which role is tearing down bef
 
 ## Security boundaries
 
-| Boundary | What's validated | Where |
-| --- | --- | --- |
-| Browser → signaling (HTTP body) | Zod schemas from `packages/shared/src/p2p/signaling.schema.ts` | `apps/signaling/src/http/signaling-http.ts` (every route calls `.parse` on the body) |
-| Browser → signaling (origin) | `SIGNALING_ALLOWED_ORIGINS` allowlist; public mode rejects `*` | `apps/signaling/src/config/env.ts:178-182`, `signaling-http.ts` CORS + preflight |
-| Browser → signaling (rate) | Per-IP buckets split into create / answer / reconnect families | `signaling-http.ts` abuse-prevention hooks |
-| Host → guest (data channel) | Canonical server-event shapes + `matchesGuestBinding` / `matchesGuestCommandScope` scope checks | `p2p-host-orchestrator.ts:229-283` |
-| Guest → host (data channel) | Same scope checks; out-of-scope gets `serverError` reply | same |
-| Peer text in UI | React text APIs only; never `innerHTML` for peer-supplied content | client `features/` and `pages/` |
-| Host/guest secrets | Live in browser memory + recovery storage only; never logged or shown in error text | by convention across `p2p/` |
+| Boundary                        | What's validated                                                                                | Where                                                                                |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Browser → signaling (HTTP body) | Zod schemas from `packages/shared/src/p2p/signaling.schema.ts`                                  | `apps/signaling/src/http/signaling-http.ts` (every route calls `.parse` on the body) |
+| Browser → signaling (origin)    | `SIGNALING_ALLOWED_ORIGINS` allowlist; public mode rejects `*`                                  | `apps/signaling/src/config/env.ts:178-182`, `signaling-http.ts` CORS + preflight     |
+| Browser → signaling (rate)      | Per-IP buckets split into create / answer / reconnect families                                  | `signaling-http.ts` abuse-prevention hooks                                           |
+| Host → guest (data channel)     | Canonical server-event shapes + `matchesGuestBinding` / `matchesGuestCommandScope` scope checks | `p2p-host-orchestrator.ts:229-283`                                                   |
+| Guest → host (data channel)     | Same scope checks; out-of-scope gets `serverError` reply                                        | same                                                                                 |
+| Peer text in UI                 | React text APIs only; never `innerHTML` for peer-supplied content                               | client `features/` and `pages/`                                                      |
+| Host/guest secrets              | Live in browser memory + recovery storage only; never logged or shown in error text             | by convention across `p2p/`                                                          |
 
 Public deployment additionally requires:
 

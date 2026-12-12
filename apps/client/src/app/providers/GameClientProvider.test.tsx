@@ -20,6 +20,9 @@ vi.mock("./game-client.runtime.js", () => ({
 
 type GameClientHookValue = ReturnType<typeof useGameClient>;
 
+const ClientConsumer = ({ children }: { children: (client: GameClientHookValue) => ReactNode }) =>
+  children(useGameClient());
+
 class FakeStore {
   private snapshot: GameClientSnapshot;
   private readonly listeners = new Set<() => void>();
@@ -121,21 +124,20 @@ describe("GameClientProvider", () => {
     let latestClient: GameClientHookValue | null = null;
     let root: Root | null = null;
 
-    const Consumer = () => {
-      latestClient = useGameClient();
-
-      return (
-        <section>
-          <div data-testid="connection">{latestClient.connectionStatus}</div>
-          <div data-testid="error">{latestClient.error}</div>
-          <div data-testid="chat-draft">{latestClient.chatDraft}</div>
-        </section>
-      );
-    };
-
     ({ root } = renderIntoRoot(
       <GameClientProvider>
-        <Consumer />
+        <ClientConsumer>
+          {(client) => {
+            latestClient = client;
+            return (
+              <section>
+                <div data-testid="connection">{client.connectionStatus}</div>
+                <div data-testid="error">{client.error}</div>
+                <div data-testid="chat-draft">{client.chatDraft}</div>
+              </section>
+            );
+          }}
+        </ClientConsumer>
       </GameClientProvider>
     ));
 
@@ -229,13 +231,14 @@ describe("GameClientProvider", () => {
       const { runtime } = createFakeRuntime();
       vi.mocked(createGameClientRuntime).mockReturnValue(runtime);
       let client: GameClientHookValue | null = null;
-      const Consumer = () => {
-        client = useGameClient();
-        return null;
-      };
       const { root } = renderIntoRoot(
         <GameClientProvider>
-          <Consumer />
+          <ClientConsumer>
+            {(value) => {
+              client = value;
+              return null;
+            }}
+          </ClientConsumer>
         </GameClientProvider>
       );
       act(() => {
@@ -269,13 +272,14 @@ describe("GameClientProvider", () => {
       const { runtime } = createFakeRuntime();
       vi.mocked(createGameClientRuntime).mockReturnValue(runtime);
       let client: GameClientHookValue | null = null;
-      const Consumer = () => {
-        client = useGameClient();
-        return null;
-      };
       const { root } = renderIntoRoot(
         <GameClientProvider>
-          <Consumer />
+          <ClientConsumer>
+            {(value) => {
+              client = value;
+              return null;
+            }}
+          </ClientConsumer>
         </GameClientProvider>
       );
 
@@ -321,15 +325,20 @@ describe("GameClientProvider", () => {
     const { runtime } = createFakeRuntime();
     vi.mocked(createGameClientRuntime).mockReturnValue(runtime);
     let client: GameClientHookValue | null = null;
-    const Consumer = () => {
-      client = useGameClient();
-      return <div data-testid="availability">{client.slotAvailability?.activeRooms ?? "none"}</div>;
-    };
 
     try {
       const { root } = renderIntoRoot(
         <GameClientProvider>
-          <Consumer />
+          <ClientConsumer>
+            {(value) => {
+              client = value;
+              return (
+                <div data-testid="availability">
+                  {value.slotAvailability?.activeRooms ?? "none"}
+                </div>
+              );
+            }}
+          </ClientConsumer>
         </GameClientProvider>
       );
 
