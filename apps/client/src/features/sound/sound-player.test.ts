@@ -42,7 +42,13 @@ interface FakeSource {
   stop: ReturnType<typeof vi.fn>;
 }
 
-const stubAudioContext = (state: "running" | "suspended", manualResume = false) => {
+const stubAudioContext = (
+  state: "running" | "suspended",
+  manualResume = false,
+  movingClock = false
+) => {
+  let clock = 0;
+  const starts: { scheduled: number; observed: number }[] = [];
   const resumeResolvers: (() => void)[] = [];
   const created: unknown[] = [];
   const oscillators: FakeSource[] = [];
@@ -65,12 +71,14 @@ const stubAudioContext = (state: "running" | "suspended", manualResume = false) 
   const source = (): FakeSource => ({
     frequency: param(),
     connect: vi.fn(),
-    start: vi.fn(),
+    start: vi.fn((scheduled: number) => starts.push({ scheduled, observed: clock })),
     stop: vi.fn()
   });
   class FakeAudioContext {
     state = state;
-    currentTime = 0;
+    get currentTime() {
+      return clock;
+    }
     sampleRate = 8000;
     destination = {};
     resume = resume;
@@ -78,6 +86,7 @@ const stubAudioContext = (state: "running" | "suspended", manualResume = false) 
       created.push(this);
     }
     createOscillator() {
+      if (movingClock) clock += 0.01;
       const oscillator = { ...source(), type: "sine" };
       oscillators.push(oscillator);
       return oscillator;
@@ -98,6 +107,7 @@ const stubAudioContext = (state: "running" | "suspended", manualResume = false) 
       return buffer;
     }
     createGain() {
+      if (movingClock) clock += 0.01;
       const node = { gain: param(), connect: vi.fn(), disconnect: vi.fn() };
       gains.push(node);
       return node;
@@ -111,6 +121,7 @@ const stubAudioContext = (state: "running" | "suspended", manualResume = false) 
     filters,
     gains,
     buffers,
+    starts,
     resume,
     finishAllResumes: () => {
       for (const resolve of resumeResolvers) {
@@ -136,6 +147,22 @@ const NOISE_RECIPES: Record<SoundName, SoundRecipe> = {
 };
 
 describe("createSoundPlayer", () => {
+  it("chooses the shared start after all segment graphs are built", () => {
+    // Given two simultaneous tones and a clock that advances during node creation
+    const audio = stubAudioContext("running", false, true);
+    const recipes = {
+      ...RECIPES,
+      reveal: { segments: RECIPES.reveal.segments.map((segment) => ({ ...segment, offsetMs: 0 })) }
+    };
+
+    // When the sound is played
+    createSoundPlayer(recipes).play("reveal");
+
+    // Then both tones start together without a start already in the past
+    expect(audio.starts).toHaveLength(2);
+    expect(audio.starts[0]?.scheduled).toBe(audio.starts[1]?.scheduled);
+    expect(audio.starts.every(({ scheduled, observed }) => scheduled >= observed)).toBe(true);
+  });
   it("returns a player that does nothing when AudioContext is missing", () => {
     // Given a browser without AudioContext
     vi.stubGlobal("AudioContext", undefined);

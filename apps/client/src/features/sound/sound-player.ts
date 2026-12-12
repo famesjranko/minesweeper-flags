@@ -111,49 +111,34 @@ const applySweep = (
 interface SegmentSource {
   source: AudioScheduledSourceNode;
   output: AudioNode;
+  frequency: AudioParam;
+  q?: AudioParam;
 }
 
-const scheduleTone = (
-  context: AudioContext,
-  segment: ToneSegment,
-  startAt: number
-): SegmentSource => {
+const prepareTone = (context: AudioContext, segment: ToneSegment): SegmentSource => {
   const oscillator = context.createOscillator();
   oscillator.type = segment.wave;
-  applySweep(oscillator.frequency, segment, startAt, segment.durationMs / 1000);
-  return { source: oscillator, output: oscillator };
+  return { source: oscillator, output: oscillator, frequency: oscillator.frequency };
 };
 
-const scheduleNoise = (
-  context: AudioContext,
-  segment: NoiseSegment,
-  startAt: number
-): SegmentSource => {
+const prepareNoise = (context: AudioContext, segment: NoiseSegment): SegmentSource => {
   const source = context.createBufferSource();
   source.buffer = getNoiseBuffer(context);
   source.loop = true;
   const filter = context.createBiquadFilter();
   filter.type = segment.filter.type;
-  if (segment.filter.q !== undefined) {
-    filter.Q.setValueAtTime(segment.filter.q, startAt);
-  }
-  applySweep(filter.frequency, segment.filter, startAt, segment.durationMs / 1000);
   source.connect(filter);
-  return { source, output: filter };
+  return { source, output: filter, frequency: filter.frequency, q: filter.Q };
 };
 
-const scheduleSegment = (context: AudioContext, segment: SoundSegment, startAt: number): void => {
-  const { source, output } =
-    segment.kind === "tone"
-      ? scheduleTone(context, segment, startAt)
-      : scheduleNoise(context, segment, startAt);
+const prepareSegment = (context: AudioContext, segment: SoundSegment) => {
+  const prepared =
+    segment.kind === "tone" ? prepareTone(context, segment) : prepareNoise(context, segment);
   const envelope = context.createGain();
-  applyEnvelope(envelope.gain, segment, startAt);
-  output.connect(envelope);
+  prepared.output.connect(envelope);
   envelope.connect(context.destination);
-  source.onended = () => envelope.disconnect();
-  source.start(startAt);
-  source.stop(startAt + segment.durationMs / 1000 + STOP_PADDING_S);
+  prepared.source.onended = () => envelope.disconnect();
+  return { ...prepared, envelope };
 };
 
 export const createSoundPlayer = (
@@ -171,11 +156,23 @@ export const createSoundPlayer = (
   let pending: SoundName | null = null;
 
   const schedule = (ctx: AudioContext, name: SoundName): void => {
+    const segments = recipes[name].segments.map((segment) => ({
+      segment,
+      ...prepareSegment(ctx, segment)
+    }));
     const origin = ctx.currentTime;
     let cursorMs = 0;
-    for (const segment of recipes[name].segments) {
+    for (const { segment, source, frequency, q, envelope } of segments) {
       const startMs = segment.offsetMs ?? cursorMs;
-      scheduleSegment(ctx, segment, origin + startMs / 1000);
+      const startAt = origin + startMs / 1000;
+      const sweep = segment.kind === "tone" ? segment : segment.filter;
+      if (segment.kind === "noise" && segment.filter.q !== undefined) {
+        q?.setValueAtTime(segment.filter.q, startAt);
+      }
+      applySweep(frequency, sweep, startAt, segment.durationMs / 1000);
+      applyEnvelope(envelope.gain, segment, startAt);
+      source.start(startAt);
+      source.stop(startAt + segment.durationMs / 1000 + STOP_PADDING_S);
       cursorMs = startMs + segment.durationMs;
     }
   };
